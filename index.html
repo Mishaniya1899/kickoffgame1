@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Эрудит: Фижма Edition</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e0f7fa; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .game-container { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 400px; text-align: center; border: 5px solid #ffeb3b; }
+        h1 { color: #f57c00; font-size: 24px; }
+        #chat { height: 250px; overflow-y: auto; border: 1px solid #ddd; margin-bottom: 15px; padding: 10px; text-align: left; background: #fafafa; border-radius: 10px; }
+        .msg { margin-bottom: 8px; padding: 5px 10px; border-radius: 5px; }
+        .bot-msg { background: #fff9c4; border-left: 4px solid #fbc02d; }
+        .user-msg { background: #e1f5fe; border-right: 4px solid #03a9f4; text-align: right; }
+        input { width: 70%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; outline: none; }
+        button { padding: 10px 15px; border: none; background: #4caf50; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #45a049; }
+        .score { font-weight: bold; color: #d32f2f; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🦉 ЭРУДИТ: Фижма Phonk</h1>
+    <div id="chat">
+        <div class="msg bot-msg"><b>Лосяш:</b> Приветствую, любезный! Введите ваше феноменальное слово.</div>
+    </div>
+    <input type="text" id="wordInput" placeholder="Введите слово..." onkeydown="if(event.key==='Enter') playTurn()">
+    <button onclick="playTurn()">ХОД</button>
+    <div class="score">Твой счет: <span id="scoreVal">0</span></div>
+</div>
+
+<script>
+    const dictionary = ["фижма", "хорда", "антимония", "эрудит", "феномен", "раритет", "зигзаг", "пудинг"];
+    const bots = [
+        { name: "Лосяш", words: ["хорда", "феномен"], text: "Феноменально!" },
+        { name: "Карыч", words: ["пудинг", "раритет"], text: "Это классика, голубчик!" }
+    ];
+    let score = 0;
+
+    function addMsg(sender, text, type) {
+        const chat = document.getElementById('chat');
+        const div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.innerHTML = `<b>${sender}:</b> ${text}`;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function playTurn() {
+        const input = document.getElementById('wordInput');
+        const word = input.value.toLowerCase().trim();
+        if (!word) return;
+
+        // Ход игрока
+        if (dictionary.includes(word)) {
+            score += word.length * 10;
+            document.getElementById('scoreVal').innerText = score;
+            addMsg("Ты", word.toUpperCase(), "user-msg");
+        } else {
+            addMsg("Карыч", `КАКАЯ ЕЩЁ "${word.toUpperCase()}"?! ХВАТИТ ВЫДУМЫВАТЬ!`, "bot-msg");
+        }
+
+        input.value = "";
+
+        // Ответ бота через секунду
+        setTimeout(() => {
+            const bot = bots[Math.floor(Math.random() * bots.length)];
+            const botWord = bot.words[Math.floor(Math.random() * bot.words.length)];
+            addMsg(bot.name, `${botWord.toUpperCase()}! ${bot.text}`, "bot-msg");
+        }, 800);
+    }
+</script>
+
+</body>
+</html>
